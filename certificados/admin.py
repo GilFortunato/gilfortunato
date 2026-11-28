@@ -1,6 +1,11 @@
 import hashlib
 import hmac
 import json
+import secrets
+import base64
+import time
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 from io import BytesIO
 from pathlib import PurePosixPath
 
@@ -29,7 +34,7 @@ def check_issuance_mode():
 
 
 def auth_fingerprint():
-    return hashlib.sha256(current_app.config["ADMIN_PASSWORD_HASH"].encode()).hexdigest()
+    return hmac.new(current_app.secret_key, ("google:" + current_app.config["GOOGLE_ADMIN_EMAIL"] if current_app.config.get("GOOGLE_CLIENT_ID") else "password:" + current_app.config["ADMIN_PASSWORD_HASH"]).encode(), hashlib.sha256).hexdigest()
 
 
 def authenticated():
@@ -42,6 +47,8 @@ def login():
         return redirect(url_for("admin.index"))
     if request.method == "GET":
         return render_template("login.html")
+    if current_app.config.get("GOOGLE_CLIENT_ID"):
+        abort(404)
 
     limited = rate_limit("admin", 8, 600)
     if limited:
@@ -49,6 +56,53 @@ def login():
     password = request.form.get("password", "")
     if len(password) > 128 or not check_password_hash(current_app.config["ADMIN_PASSWORD_HASH"], password):
         return render_template("login.html", error="A senha informada é inválida."), 401
+    session.clear()
+    session.permanent = True
+    session["admin"] = auth_fingerprint()
+    return redirect(url_for("admin.index"))
+
+
+def google_start():
+    cfg = current_app.config
+    if not cfg.get("GOOGLE_CLIENT_ID"):
+        abort(404)
+    state = secrets.token_urlsafe(32)
+    verifier = secrets.token_urlsafe(48)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+    session["google_oauth"] = {"state": state, "verifier": verifier, "created": int(time.time())}
+    return redirect("https://accounts.google.com/o/oauth2/v2/auth?" + urlencode({
+        "client_id": cfg["GOOGLE_CLIENT_ID"], "redirect_uri": cfg["GOOGLE_REDIRECT_URI"],
+        "response_type": "code", "scope": "openid email", "state": state,
+        "code_challenge": challenge, "code_challenge_method": "S256", "prompt": "select_account",
+    }))
+
+
+def google_callback():
+    cfg = current_app.config
+    pending = session.pop("google_oauth", {})
+    state = request.args.get("state", "")
+    code = request.args.get("code", "")
+    if (not cfg.get("GOOGLE_CLIENT_ID") or not pending or not state or not code
+            or not hmac.compare_digest(pending.get("state", ""), state)
+            or not 0 <= time.time() - pending.get("created", 0) <= 600):
+        return render_template("login.html", error="Autenticação expirada ou cancelada. Tente novamente."), 400
+    try:
+        token_request = Request("https://oauth2.googleapis.com/token", data=urlencode({
+            "client_id": cfg["GOOGLE_CLIENT_ID"], "client_secret": cfg["GOOGLE_CLIENT_SECRET"],
+            "redirect_uri": cfg["GOOGLE_REDIRECT_URI"], "code": code,
+            "code_verifier": pending["verifier"], "grant_type": "authorization_code",
+        }).encode(), headers={"Content-Type": "application/x-www-form-urlencoded"})
+        with urlopen(token_request, timeout=10) as response:
+            token = json.load(response)
+        profile_request = Request("https://openidconnect.googleapis.com/v1/userinfo",
+                                  headers={"Authorization": "Bearer " + token["access_token"]})
+        with urlopen(profile_request, timeout=10) as response:
+            profile = json.load(response)
+    except (OSError, ValueError, KeyError, TypeError):
+        return render_template("login.html", error="Não foi possível autenticar com Google. Tente novamente."), 502
+    if (profile.get("email_verified") is not True or
+            str(profile.get("email", "")).casefold() != cfg["GOOGLE_ADMIN_EMAIL"].casefold()):
+        return render_template("login.html", error="Esta conta não tem autorização administrativa."), 403
     session.clear()
     session.permanent = True
     session["admin"] = auth_fingerprint()
