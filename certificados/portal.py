@@ -147,3 +147,8 @@ def verify():
                 display_date=date.strftime("%d/%m/%Y"), skills=split_skills(certificate["skills"]),
             )
     return render_template("portal.html", mode="verify", checked=True)
+
+
+@portal.get("/sobre")
+def about():
+    return render_template("about.html")
