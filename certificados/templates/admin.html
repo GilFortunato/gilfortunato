@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_forms.html" import alert, csrf, formation_fields %}
+{% block title %}Painel de formações{% endblock %}
+{% block main_class %}admin-layout{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow"><span></span> Área administrativa</p>
+    <h1>Painel de formações</h1>
+    <p class="lede">Organize os certificados para validação por programa e formação.</p>
+  </div>
+  <form action="{{ url_for('admin.logout') }}" method="post">
+    {{ csrf() }}
+    <button class="button secondary" type="submit">Sair</button>
+  </form>
+</div>
+<div class="admin-grid">
+  <section class="panel admin-panel" aria-labelledby="formations-title">
+    <h2 id="formations-title">Formações cadastradas</h2>
+    {% if formations %}
+      <ul class="formation-list">
+        {% for formation in formations %}
+          <li>
+            <a class="formation-row" href="{{ url_for('admin.detail', formation_id=formation.id) }}">
+              <span>
+                <small>{{ formation.program }}</small>
+                <strong>{{ formation.title }}</strong>
+                <small>{{ formation.valid_keys }} {{ 'chave válida' if formation.valid_keys == 1 else 'chaves válidas' }} · {{ formation.revoked_keys }} {{ 'revogada' if formation.revoked_keys == 1 else 'revogadas' }}</small>
+              </span>
+              <span class="badge {{ 'live' if formation.valid_keys else 'draft' }}">{{ "Validação ativa" if formation.valid_keys else "Sem chaves válidas" }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <strong>Nenhuma formação cadastrada</strong>
+        <p>Crie uma formação para importar os certificados que poderão ser consultados.</p>
+      </div>
+    {% endif %}
+  </section>
+  <section class="panel admin-panel" aria-labelledby="new-title">
+    <h2 id="new-title">Nova formação</h2>
+    {% if error %}{{ alert(error) }}{% endif %}
+    <form class="stack" method="post">
+      {{ csrf() }}
+      {{ formation_fields() }}
+      <button class="button primary" type="submit">Criar formação</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
