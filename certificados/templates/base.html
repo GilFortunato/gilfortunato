@@ -3,29 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Valide certificados das formações da Prosper.">
-  <title>{% block title %}Central de certificados{% endblock %} | Prosper</title>
+  <meta name="description" content="Central de certificados e informações institucionais da Gil Fortunato Experience.">
+  <title>{% block title %}Central de certificados{% endblock %} | Gil Fortunato Experience</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <a class="skip" href="#conteudo">Ir para o conteúdo</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="{{ url_for('portal.issue') }}" aria-label="Prosper Certificados, início">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 28 28" fill="none">
-            <path d="M6 5h16v13H6zM10 9h8m-8 4h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="m17 18-2 5 3-1 2 2 1-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="19" cy="17" r="3" fill="#153a32" stroke="currentColor" stroke-width="1.5"/>
-          </svg>
-        </span>
-        <span>Prosper <small>Certificados</small></span>
+      <a class="brand" href="{{ url_for('portal.issue') }}" aria-label="Gil Fortunato Experience, início">
+        <img class="brand-symbol" src="{{ url_for('static', filename='gf-symbol.png') }}" alt="" width="48" height="48">
+        <span class="brand-wordmark">GIL FORTUNATO <small>EXPERIENCE</small></span>
       </a>
       <nav aria-label="Navegação principal" class="nav">
         {% if config.ISSUANCE_ENABLED %}
           <a href="{{ url_for('portal.issue') }}"{% if request.endpoint == 'portal.issue' %} aria-current="page"{% endif %}>Emitir</a>
         {% endif %}
         <a href="{{ url_for('portal.verify') }}"{% if request.endpoint == 'portal.verify' %} aria-current="page"{% endif %}>Validar</a>
+        <a href="{{ url_for('portal.about') }}"{% if request.endpoint == 'portal.about' %} aria-current="page"{% endif %}>Sobre</a>
         <a class="nav-admin" href="{{ url_for('admin.index') }}"{% if request.blueprint == 'admin' %} aria-current="page"{% endif %}>Painel</a>
       </nav>
     </div>
@@ -35,7 +30,7 @@
   </main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>Prosper Certificados</span>
+      <span>Gil Fortunato Experience · CNPJ 64.531.472/0001-53</span>
       <span>{{ "Emissão e validação de certificados" if config.ISSUANCE_ENABLED else "Validação de certificados" }}</span>
     </div>
   </footer>
