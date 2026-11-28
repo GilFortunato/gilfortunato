@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sobre{% endblock %}
+{% block main_class %}about-layout{% endblock %}
+{% block content %}
+<section class="about-hero">
+  <div>
+    <p class="eyebrow"><span></span> Sobre a empresa</p>
+    <h1>Gil Fortunato<br>Experience.</h1>
+    <p class="lede">Tecnologia, conhecimento e inovação para transformar experiências.</p>
+    <p class="about-intro">Uma marca dedicada à conexão entre tecnologia e educação. Nossa central de certificados foi concebida para oferecer uma experiência digital de emissão e validação de documentos.</p>
+    <a class="button primary" href="{{ url_for('portal.verify') }}">Validar certificado</a>
+  </div>
+  <div class="about-emblem"><img src="{{ url_for('static', filename='gf-symbol.png') }}" alt="Símbolo Gil Fortunato Experience" width="128" height="128"></div>
+</section>
+<section class="about-details" aria-labelledby="registro">
+  <div class="panel">
+    <p class="eyebrow">Informações institucionais</p>
+    <h2 id="registro">Registro empresarial</h2>
+    <dl class="about-data">
+      <div><dt>Razão social</dt><dd>64.531.472 Gil Fortunato</dd></div>
+      <div><dt>CNPJ</dt><dd>64.531.472/0001-53</dd></div>
+      <div><dt>Data de abertura</dt><dd>16/01/2026</dd></div>
+      <div><dt>Situação cadastral informada</dt><dd>Ativa desde 16/01/2026</dd></div>
+      <div><dt>Porte</dt><dd>Microempreendedor Individual (MEI)</dd></div>
+      <div><dt>Natureza jurídica</dt><dd>Empresário (Individual)</dd></div>
+      <div><dt>Capital social</dt><dd>R$ 100,00</dd></div>
+      <div><dt>Tipo</dt><dd>Matriz</dd></div>
+    </dl>
+  </div>
+  <div class="about-side">
+    <section class="panel">
+      <p class="eyebrow">Regime tributário</p><h2>Enquadramento</h2>
+      <dl class="about-data"><div><dt>Simples Nacional</dt><dd>Optante desde 16/01/2026</dd></div><div><dt>MEI</dt><dd>Optante desde 16/01/2026</dd></div></dl>
+    </section>
+    <section class="panel">
+      <p class="eyebrow">Localização</p><h2>Sede empresarial</h2>
+      <address>Rua Pereira Barreto, 301<br>Vila Clelia<br>Lins - SP<br>CEP 16401-317<br>Brasil</address>
+    </section>
+  </div>
+</section>
+<p class="about-disclaimer">Informações cadastrais fornecidas pela empresa. Dados de contato não divulgados nesta página.</p>
+{% endblock %}
