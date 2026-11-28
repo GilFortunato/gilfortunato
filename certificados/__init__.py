@@ -18,7 +18,7 @@ def csrf_token():
 
 
 def create_app(config=None):
-    from .admin import admin, authenticated
+    from .admin import admin, authenticated, google_start, google_callback
     from .formats import SPREADSHEET_LIMIT
     from .portal import portal
 
@@ -36,7 +36,11 @@ def create_app(config=None):
         MAX_CONTENT_LENGTH=spreadsheet_limit + 65536 if on_vercel else 13 * 1024 * 1024,
         MAX_FORM_MEMORY_SIZE=512 * 1024,
         MAX_FORM_PARTS=8,
-        SESSION_COOKIE_NAME="prosper_certificados",
+        SESSION_COOKIE_NAME="gf_certificados",
+        GOOGLE_CLIENT_ID=os.environ.get("GOOGLE_CLIENT_ID", ""),
+        GOOGLE_CLIENT_SECRET=os.environ.get("GOOGLE_CLIENT_SECRET", ""),
+        GOOGLE_ADMIN_EMAIL=os.environ.get("GOOGLE_ADMIN_EMAIL", ""),
+        GOOGLE_REDIRECT_URI=os.environ.get("GOOGLE_REDIRECT_URI", ""),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SECURE=os.environ.get("PROSPER_SECURE_COOKIES", "1") != "0",
         SESSION_COOKIE_SAMESITE="Lax",
@@ -51,7 +55,10 @@ def create_app(config=None):
         )
         if app.secret_key == app.config["CPF_KEY"]:
             raise RuntimeError("Configure segredos diferentes para a sessão e o CPF.")
-        if not app.config["ADMIN_PASSWORD_HASH"].startswith(f"{PASSWORD_METHOD}$"):
+        if app.config["GOOGLE_CLIENT_ID"]:
+            if not all(app.config[k] for k in ("GOOGLE_CLIENT_SECRET", "GOOGLE_ADMIN_EMAIL", "GOOGLE_REDIRECT_URI")):
+                raise RuntimeError("Complete a configuração Google OAuth.")
+        elif not app.config["ADMIN_PASSWORD_HASH"].startswith(f"{PASSWORD_METHOD}$"):
             raise RuntimeError("Gere a senha administrativa com python -m certificados.config.")
     else:
         app.config.update(config)
@@ -107,6 +114,8 @@ def create_app(config=None):
     for status in messages:
         app.register_error_handler(status, render_error)
 
+    app.add_url_rule('/auth/google', 'google_start', google_start)
+    app.add_url_rule('/auth/google/callback', 'google_callback', google_callback)
     app.register_blueprint(portal)
     app.register_blueprint(admin)
     app.teardown_appcontext(data.close)
