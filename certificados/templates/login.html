@@ -8,6 +8,9 @@
   <h1 class="compact-title" id="login-title">Acesso ao painel</h1>
   <p class="muted">Cadastre formações e gerencie as chaves de validação.</p>
   {% if error %}{{ alert(error) }}{% endif %}
+  {% if config.GOOGLE_CLIENT_ID %}
+  <div class="stack"><a class="button primary" href="{{ url_for('google_start') }}">Entrar com Google</a></div>
+  {% else %}
   <form class="stack" method="post">
     {{ csrf() }}
     <div class="field">
@@ -16,5 +19,6 @@
     </div>
     <button class="button primary" type="submit">Entrar</button>
   </form>
+  {% endif %}
 </section>
 {% endblock %}
