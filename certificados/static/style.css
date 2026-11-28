@@ -334,3 +334,15 @@ body { background: radial-gradient(ellipse at top right, #eae0fc 0, transparent 
  .about-emblem img { width: 8rem; }
 }
 @media(max-width:27rem) { .about-data { grid-template-columns: 1fr; } }
+
+.founder-profile { margin-top: 1.25rem; }
+.founder-profile h2 { font-size: clamp(1.8rem, 4vw, 2.75rem); margin-top: .6rem; }
+.founder-profile .lede { margin-top: .55rem; }
+.founder-copy { max-width: 60rem; margin-top: 1rem; line-height: 1.75; }
+.founder-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin-top: 1.5rem; }
+.founder-grid section { background: var(--soft); border: 1px solid var(--line); border-radius: 1rem; padding: 1.2rem; }
+.founder-grid h3 { color: var(--deep); font-size: 1rem; margin: 0 0 .8rem; }
+.founder-grid ul { padding-left: 1.15rem; }
+.founder-grid li + li { margin-top: .6rem; }
+.founder-grid p, .founder-grid li { font-size: .92rem; line-height: 1.65; }
+@media(max-width: 60rem) { .founder-grid { grid-template-columns: 1fr; } }
